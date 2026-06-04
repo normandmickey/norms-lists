@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+
+{% block title %}Edit PDF template{% endblock %}
+
+{% block content %}
+<div class="page-stack">
+  <section class="hero-card">
+    <span class="eyebrow">PDF mapping</span>
+    <h1>Edit PDF template</h1>
+    <p class="subtitle">Map detected PDF field names to base fields or custom fields, then generate a filled PDF from a record and save it into that record’s attachments.</p>
+    <p class="helper-text">If that record already has the same PDF filename, the attachment is versioned automatically with <code>-v2</code>, <code>-v3</code>, and so on.</p>
+  </section>
+
+  <div class="standard-record-layout resource-layout notifications-layout">
+    <section class="info-card">
+      <div class="section-heading">
+        <h2>{{ template.name }}</h2>
+        <div class="attachment-actions">
+          <a class="button secondary" href="{% url "pdf_templates_list" %}">Back to PDFs</a>
+        </div>
+      </div>
+      {% if message %}<p class="error-inline">{{ message }}</p>{% endif %}
+      <form method="post" enctype="multipart/form-data" class="standard-record-form resource-form">
+        {% csrf_token %}
+        <input type="hidden" name="save_template" value="1">
+        {{ template_form.as_p }}
+        <button type="submit">Save template</button>
+      </form>
+      <form method="post" class="inline-form">
+        {% csrf_token %}
+        <input type="hidden" name="refresh_fields" value="1">
+        <button type="submit" class="button secondary">Refresh PDF field list</button>
+      </form>
+      <p class="helper-text">Detected fields: {% if template.detected_fields %}{{ template.detected_fields|join:", " }}{% else %}none yet{% endif %}</p>
+    </section>
+
+    <section class="info-card">
+      <h2>Add PDF field mapping</h2>
+      <form method="post" class="standard-record-form resource-form">
+        {% csrf_token %}
+        {{ mapping_form.as_p }}
+        <button type="submit">Add mapping</button>
+      </form>
+
+      <div class="section-heading">
+        <h2>Mapped PDF fields</h2>
+        <span class="pill">{{ mappings|length }} total</span>
+      </div>
+      {% if mappings %}
+      <ul class="attachment-list">
+        {% for mapping in mappings %}
+        <li class="attachment-item">
+          <div>
+            <strong>{{ mapping.pdf_field_name }}</strong>
+            <p>{{ mapping.get_source_kind_display }} · {{ mapping.source_key }}</p>
+            <p>Format: {{ mapping.get_format_hint_display }}</p>
+          </div>
+        </li>
+        {% endfor %}
+      </ul>
+      {% else %}
+      <p class="subtitle">No PDF fields mapped yet.</p>
+      {% endif %}
+
+      <div class="section-heading">
+        <h2>Generate from recent records</h2>
+        <span class="pill">{{ recent_records|length }} records</span>
+      </div>
+      {% if recent_records %}
+      <ul class="attachment-list">
+        {% for record in recent_records %}
+        <li class="attachment-item">
+          <div>
+            <strong>{{ record }}</strong>
+            <p>Record #{{ record.pk }}</p>
+          </div>
+          <div class="attachment-actions">
+            <a class="button secondary" href="{% url "pdf_template_generate" template.pk record.pk %}">Generate + download</a>
+            <a class="button secondary" href="{% url "pdf_template_generate" template.pk record.pk %}?download=0">Save only</a>
+          </div>
+        </li>
+        {% endfor %}
+      </ul>
+      {% else %}
+      <p class="subtitle">No records yet for this list.</p>
+      {% endif %}
+    </section>
+  </div>
+</div>
+{% endblock %}

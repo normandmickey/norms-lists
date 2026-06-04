@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+
+{% block title %}Fields{% endblock %}
+
+{% block content %}
+<div class="page-stack">
+  <section class="hero-card">
+    <span class="eyebrow">Schema builder</span>
+    <h1>Custom fields</h1>
+    <p class="subtitle">Create extra fields for each list and suppress them later without deleting record data.</p>
+  </section>
+
+  <div class="standard-record-layout resource-layout notifications-layout">
+    <section class="info-card">
+      <h2>Add field</h2>
+      <form method="post" class="standard-record-form resource-form">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button type="submit">Create field</button>
+      </form>
+      <p class="helper-text">Suppressed fields stay in stored data but disappear from forms and list views until re-enabled.</p>
+    </section>
+
+    <section class="info-card">
+      <div class="section-heading">
+        <h2>Current fields</h2>
+        <span class="pill">{{ fields|length }} total</span>
+      </div>
+      {% if fields %}
+      <div class="standard-table-scroll table-scroll">
+        <table class="standard-table resource-table">
+          <thead>
+            <tr>
+              <th>Resource</th>
+              <th>Label</th>
+              <th>Key</th>
+              <th>Type</th>
+              <th>List</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for field in fields %}
+            <tr>
+              <td>{{ field.get_resource_type_display }}</td>
+              <td>{{ field.label }}</td>
+              <td><code>{{ field.key }}</code></td>
+              <td>{{ field.get_field_type_display }}</td>
+              <td>{% if field.show_in_list %}Shown{% else %}Hidden{% endif %}</td>
+              <td>{% if field.is_visible %}Visible{% else %}Suppressed{% endif %}</td>
+              <td>
+                <form method="post" action="{% url "field_toggle" field.pk %}">
+                  {% csrf_token %}
+                  <button type="submit" class="button secondary">{% if field.is_visible %}Suppress{% else %}Restore{% endif %}</button>
+                </form>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+      <p class="subtitle">No custom fields yet.</p>
+      {% endif %}
+    </section>
+  </div>
+</div>
+{% endblock %}

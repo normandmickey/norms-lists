@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+
+{% block title %}API{% endblock %}
+
+{% block content %}
+<div class="page-stack">
+  <section class="hero-card">
+    <span class="eyebrow">Automation API</span>
+    <h1>Push data into the list manager</h1>
+    <p class="subtitle">Use a bearer token or <code>X-API-Key</code> header with <code>LIST_MANAGER_API_KEY</code>. JSON payloads can optionally include a <code>notify</code> object to send email through AgentMail.</p>
+  </section>
+
+  <section class="info-card">
+    <div class="section-heading">
+      <h2>Endpoints</h2>
+      <span class="pill">POST JSON</span>
+    </div>
+    <ul class="check-list">
+      <li><code>/api/inventory/push/</code></li>
+      <li><code>/api/jobs/push/</code></li>
+      <li><code>/api/tasks/push/</code></li>
+      <li><code>/api/clients/push/</code></li>
+      <li><code>/api/reports/summary/</code> (GET)</li>
+    </ul>
+  </section>
+
+  <section class="info-card">
+    <h2>Example payload</h2>
+    <pre class="code-block">{
+  "title": "Follow up with ACME",
+  "assignee": "Norman",
+  "due_date": "2026-06-07",
+  "notes": "Call before noon",
+  "attachments": [
+    {
+      "filename": "estimate.pdf",
+      "content_type": "application/pdf",
+      "content_base64": "JVBERi0xLjQ..."
+    }
+  ],
+  "custom_fields": {
+    "priority_code": "P1"
+  },
+  "notify": {
+    "to": ["ops@example.com"],
+    "subject_template": "New task: {title}",
+    "text_template": "{title} is assigned to {assignee} and due on {due_date}."
+  }
+}</pre>
+  </section>
+  <section class="info-card">
+    <h2>Attachments</h2>
+    <p class="subtitle">Each push endpoint also accepts an <code>attachments</code> array. Provide <code>filename</code> and base64 file contents, and the record will store multiple PDFs, Word files, Excel sheets, or other attachments.</p>
+  </section>
+  <section class="info-card">
+    <h2>Custom fields</h2>
+    <p class="subtitle">Use the <code>/fields/</code> builder to create extra fields for each list. The push API accepts their values inside a <code>custom_fields</code> object keyed by the field slug.</p>
+  </section>
+  <section class="info-card">
+    <h2>AgentMail framework</h2>
+    <p class="subtitle">Set <code>AGENTMAIL_API_KEY</code> and <code>AGENTMAIL_INBOX_ID</code> in the environment, then include a <code>notify</code> block in push payloads. The generated helper sends via AgentMail’s inbox message API and returns the provider response in the API result.</p>
+  </section>
+</div>
+{% endblock %}

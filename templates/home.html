@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+
+{% block title %}norms-lists Collections{% endblock %}
+
+{% block content %}
+<div class="page-stack">
+  <section class="hero-card">
+    <span class="eyebrow">Flexible Lists</span>
+    <h1>{{ project_name }}</h1>
+    <p class="subtitle">A starter for teams that need to manage lots of arbitrary things: people, inventory, requests, assets, vendors, or whatever comes next.</p>
+    <div class="hero-actions">
+      <a class="button" href="/admin/">Open admin</a>
+      <a class="button secondary" href="/health/">View health</a>
+    </div>
+  </section>
+
+  <div class="card-grid stats-grid">
+    <section class="info-card stat-card">
+      <span class="eyebrow">Collections</span>
+      <h2>Many list types</h2>
+      <p>Start with one model, then keep layering new list-like resources as the app grows.</p>
+    </section>
+    <section class="info-card stat-card">
+      <span class="eyebrow">Fields</span>
+      <h2>Flexible schema</h2>
+      <p>Text, dates, booleans, long-form notes, and new fields can slot in without rethinking the shell.</p>
+    </section>
+    <section class="info-card stat-card">
+      <span class="eyebrow">Workflow</span>
+      <h2>CRUD-first</h2>
+      <p>The starter is optimized for browse, add, edit, and admin-heavy operations rather than marketing pages.</p>
+    </section>
+  </div>
+
+  <div class="dashboard-grid">
+    <section class="dashboard-main">
+      <section class="info-card">
+        <div class="section-heading">
+          <h2>Suggested modules</h2>
+          <span class="pill">Starter map</span>
+        </div>
+        <div class="card-grid compact-grid">
+          <article class="mini-card">
+            <h3>Collections</h3>
+            <p>Store each listable thing as its own resource: employees, locations, requests, or SKUs.</p>
+          </article>
+          <article class="mini-card">
+            <h3>Saved views</h3>
+            <p>Add filtered table views later for “Open”, “Archived”, “Needs review”, or team-specific slices.</p>
+          </article>
+          <article class="mini-card">
+            <h3>Metadata</h3>
+            <p>Support tags, notes, statuses, and timestamps so the same shell works across many use cases.</p>
+          </article>
+          <article class="mini-card">
+            <h3>Operations</h3>
+            <p>Use Django admin for fast internal ops, then layer custom list pages where the workflow needs polish.</p>
+          </article>
+        </div>
+      </section>
+    </section>
+
+    <aside class="info-card sidebar-card">
+      <span class="eyebrow">How to use it</span>
+      <h2>Good fit for apps that manage lists of things</h2>
+      <ul class="check-list">
+        <li>Internal tools with lots of records</li>
+        <li>Collections that gain fields over time</li>
+        <li>Apps where table/list views matter more than public landing pages</li>
+        <li>Teams using SaaSClaw to generate more CRUD resources later</li>
+      </ul>
+    </aside>
+  </div>
+</div>
+{% endblock %}

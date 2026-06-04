@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+
+{% block title %}{{ template.name }}{% endblock %}
+
+{% block content %}
+<div class="page-stack">
+  <section class="hero-card">
+    <span class="eyebrow">Generated form</span>
+    <h1>{{ template.title|default:template.name }}</h1>
+    <p class="subtitle">{{ template.description|default:"Fill out this form to create a new record." }}</p>
+  </section>
+
+  <section class="info-card">
+    {% if message %}
+    <p class="helper-text"><strong>{{ message }}</strong></p>
+    {% endif %}
+    {% if created_record %}
+    <p class="helper-text">Created record #{{ created_record.pk }}.</p>
+    {% endif %}
+    <form method="post" class="standard-record-form resource-form">
+      {% csrf_token %}
+      {{ generated_form.as_p }}
+      <button type="submit">Submit form</button>
+    </form>
+  </section>
+</div>
+{% endblock %}

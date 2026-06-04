@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+
+{% block title %}Edit form template{% endblock %}
+
+{% block content %}
+<div class="page-stack">
+  <section class="hero-card">
+    <span class="eyebrow">Form builder</span>
+    <h1>Edit custom form</h1>
+    <p class="subtitle">Choose which base fields and custom fields should appear on this generated form.</p>
+  </section>
+
+  <div class="standard-record-layout resource-layout notifications-layout">
+    <section class="info-card">
+      <div class="section-heading">
+        <h2>{{ template.name }}</h2>
+        <div class="attachment-actions">
+          <a class="button secondary" href="{% url "forms_list" %}">Back to forms</a>
+          <a class="button secondary" href="{% url "form_template_render" template.pk %}">Open form</a>
+        </div>
+      </div>
+      <form method="post" class="standard-record-form resource-form">
+        {% csrf_token %}
+        <input type="hidden" name="save_template" value="1">
+        {{ template_form.as_p }}
+        <button type="submit">Save template</button>
+      </form>
+    </section>
+
+    <section class="info-card">
+      <h2>Add mapped field</h2>
+      <form method="post" class="standard-record-form resource-form">
+        {% csrf_token %}
+        {{ mapping_form.as_p }}
+        <button type="submit">Add field</button>
+      </form>
+
+      <div class="section-heading">
+        <h2>Mapped fields</h2>
+        <span class="pill">{{ mappings|length }} total</span>
+      </div>
+      {% if mappings %}
+      <ul class="attachment-list">
+        {% for mapping in mappings %}
+        <li class="attachment-item">
+          <div>
+            <strong>{{ mapping.label_override|default:mapping.source_key }}</strong>
+            <p>{{ mapping.get_source_kind_display }} · {{ mapping.source_key }}</p>
+            <p>Required: {% if mapping.required %}Yes{% else %}No{% endif %} · Sort: {{ mapping.sort_order }}</p>
+          </div>
+          <div class="attachment-actions">
+            <form method="post" action="{% url "form_field_mapping_toggle" mapping.pk %}">
+              {% csrf_token %}
+              <button type="submit" class="button secondary">{% if mapping.is_visible %}Hide{% else %}Show{% endif %}</button>
+            </form>
+          </div>
+        </li>
+        {% endfor %}
+      </ul>
+      {% else %}
+      <p class="subtitle">No mapped fields yet.</p>
+      {% endif %}
+    </section>
+  </div>
+</div>
+{% endblock %}

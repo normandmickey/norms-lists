@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+
+{% block title %}Jobs{% endblock %}
+
+{% block content %}
+<div class="page-stack">
+  <section class="hero-card">
+    <span class="eyebrow">List Manager</span>
+    <h1>Jobs</h1>
+    <p class="subtitle">Track and manage jobs from one focused list view.</p>
+  </section>
+
+  <div class="standard-record-layout resource-layout">
+    <section class="info-card">
+      <div class="section-heading">
+        <h2>Add Job</h2>
+        <a class="button secondary" href="/fields/?resource=jobs">Manage fields</a>
+      </div>
+      <form method="post" class="standard-record-form resource-form">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button type="submit">Save Job</button>
+      </form>
+      <p class="helper-text">After you save it, you can open the edit screen to attach PDFs, Word docs, Excel sheets, and other files.</p>
+    </section>
+
+    <section class="info-card">
+      <div class="section-heading">
+        <h2>Jobs</h2>
+        <span class="pill">{{ items|length }} total</span>
+      </div>
+      {% if items %}
+      <div class="standard-table-scroll table-scroll">
+        <table class="standard-table resource-table">
+          <thead>
+          <tr>
+            <th>Title</th>
+            <th>Client</th>
+            <th>Owner</th>
+            <th>Due date</th>
+            <th>Status</th>
+            <th>Notes</th>
+            <th>Attachments</th>
+            {% for field in custom_fields %}<th>{{ field.label }}</th>{% endfor %}
+            <th>Actions</th>
+          </tr>
+          </thead>
+          <tbody>
+          {% for row in rows %}
+          <tr>
+            <td>{{ row.item.title }}</td>
+            <td>{{ row.item.client }}</td>
+            <td>{{ row.item.owner }}</td>
+            <td>{{ row.item.due_date }}</td>
+            <td>{{ row.item.status }}</td>
+            <td>{{ row.item.notes }}</td>
+            <td>{{ row.item.attachment_total|default:0 }}</td>
+            {% for value in row.custom_values %}<td>{{ value }}</td>{% endfor %}
+            <td><a class="button secondary" href="{% url "job_edit" row.item.pk %}">Edit</a></td>
+          </tr>
+          {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+      <p class="subtitle">No jobs yet.</p>
+      {% endif %}
+    </section>
+  </div>
+</div>
+{% endblock %}

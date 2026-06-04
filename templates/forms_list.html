@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+
+{% block title %}Forms{% endblock %}
+
+{% block content %}
+<div class="page-stack">
+  <section class="hero-card">
+    <span class="eyebrow">Form builder</span>
+    <h1>Custom forms</h1>
+    <p class="subtitle">Build reusable intake forms from the base and custom fields you already defined for each list.</p>
+  </section>
+
+  <div class="standard-record-layout resource-layout notifications-layout">
+    <section class="info-card">
+      <h2>Create form template</h2>
+      <form method="post" class="standard-record-form resource-form">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button type="submit">Create form</button>
+      </form>
+    </section>
+
+    <section class="info-card">
+      <div class="section-heading">
+        <h2>Saved templates</h2>
+        <span class="pill">{{ templates|length }} total</span>
+      </div>
+      {% if templates %}
+      <div class="standard-table-scroll table-scroll">
+        <table class="standard-table resource-table">
+          <thead>
+            <tr>
+              <th>Name</th>
+              <th>Resource</th>
+              <th>Status</th>
+              <th>Fields</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for template in templates %}
+            <tr>
+              <td>{{ template.name }}</td>
+              <td>{{ template.get_resource_type_display }}</td>
+              <td>{% if template.is_active %}Active{% else %}Inactive{% endif %}</td>
+              <td>{{ template.field_mappings.count }}</td>
+              <td class="attachment-actions">
+                <a class="button secondary" href="{% url "form_template_edit" template.pk %}">Edit</a>
+                <a class="button secondary" href="{% url "form_template_render" template.pk %}">Open form</a>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+      <p class="subtitle">No custom forms yet.</p>
+      {% endif %}
+    </section>
+  </div>
+</div>
+{% endblock %}

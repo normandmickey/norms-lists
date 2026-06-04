@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+
+{% block title %}Notifications{% endblock %}
+
+{% block content %}
+<div class="page-stack">
+  <section class="hero-card">
+    <span class="eyebrow">Automation</span>
+    <h1>Notification builder</h1>
+    <p class="subtitle">Build scheduled email notifications for inventory, jobs, tasks, clients, or the overall reports summary. Delivery uses AgentMail when credentials are configured.</p>
+  </section>
+
+  <div class="standard-record-layout resource-layout notifications-layout">
+    <section class="info-card">
+      <h2>Create notification rule</h2>
+      <form method="post" class="standard-record-form resource-form">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button type="submit">Save rule</button>
+      </form>
+      <p class="helper-text">Scheduler rules support one-time, daily, weekly, and monthly sends.</p>
+    </section>
+
+    <section class="info-card">
+      <div class="section-heading">
+        <h2>Scheduled rules</h2>
+        <span class="pill">{{ rules|length }} total</span>
+      </div>
+      {% if rules %}
+      <div class="standard-table-scroll table-scroll">
+        <table class="standard-table resource-table">
+          <thead>
+            <tr>
+              <th>Name</th>
+              <th>Resource</th>
+              <th>Recipient</th>
+              <th>Schedule</th>
+              <th>Next run</th>
+              <th>Last sent</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for rule in rules %}
+            <tr>
+              <td>{{ rule.name }}</td>
+              <td>{{ rule.get_resource_type_display }}</td>
+              <td>{{ rule.recipient_email }}</td>
+              <td>{{ rule.get_schedule_type_display }}</td>
+              <td>{{ rule.next_run_at|default:"—" }}</td>
+              <td>{{ rule.last_sent_at|default:"—" }}</td>
+              <td>{% if rule.enabled %}Enabled{% else %}Paused{% endif %}</td>
+              <td><a class="button secondary" href="{% url "notification_edit" rule.pk %}">Edit</a></td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+      <p class="subtitle">No notification rules yet.</p>
+      {% endif %}
+    </section>
+  </div>
+</div>
+{% endblock %}

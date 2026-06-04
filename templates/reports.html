@@ -1,0 +1,177 @@
+{% extends "base.html" %}
+
+{% block title %}Reports{% endblock %}
+
+{% block content %}
+<div class="page-stack">
+  <section class="hero-card">
+    <span class="eyebrow">Reporting</span>
+    <h1>Operations snapshot</h1>
+    <p class="subtitle">A lightweight dashboard for seeded list-manager data: totals, overdue work, status mixes, and this month’s activity.</p>
+  </section>
+
+  <div class="card-grid stats-grid">
+    <section class="info-card">
+      <span class="eyebrow">Inventory</span>
+      <h2>{{ report.inventory.total_items }} items</h2>
+      <p class="report-number">{{ report.inventory.total_units }}</p>
+      <ul class="report-list">
+        <li>Total units in stock</li>
+        <li>{{ report.inventory.low_stock }} low-stock items (≤ 5 units)</li>
+        <li>{{ report.inventory.out_of_stock }} items out of stock</li>
+      </ul>
+    </section>
+
+    <section class="info-card">
+      <span class="eyebrow">Jobs</span>
+      <h2>{{ report.jobs.total }} jobs</h2>
+      <p class="report-number">{{ report.jobs.overdue }}</p>
+      <ul class="report-list">
+        <li>Overdue jobs</li>
+        <li>{{ report.jobs.due_soon }} due in the next 7 days</li>
+        <li>{{ report.jobs.unassigned }} without an owner</li>
+      </ul>
+    </section>
+
+    <section class="info-card">
+      <span class="eyebrow">Tasks</span>
+      <h2>{{ report.tasks.total }} tasks</h2>
+      <p class="report-number">{{ report.tasks.completion_rate }}%</p>
+      <ul class="report-list">
+        <li>{{ report.tasks.open }} open tasks</li>
+        <li>{{ report.tasks.overdue }} overdue tasks</li>
+        <li>{{ report.tasks.due_soon }} open tasks due soon</li>
+      </ul>
+    </section>
+
+    <section class="info-card">
+      <span class="eyebrow">Clients</span>
+      <h2>{{ report.clients.total }} clients</h2>
+      <p class="report-number">{{ report.clients.in_progress }}</p>
+      <ul class="report-list">
+        <li>Clients marked in progress</li>
+        <li>{{ report.clients.missing_email }} missing an email address</li>
+      </ul>
+    </section>
+  </div>
+
+  <div class="card-grid stats-grid">
+    <section class="info-card">
+      <div class="section-heading">
+        <h2>Status breakdowns</h2>
+        <span class="pill">Simple charts</span>
+      </div>
+      <div class="report-grid">
+        <div>
+          <h3>Inventory statuses</h3>
+          {% if report.inventory.status_rows %}
+          <div class="chart-list">
+            {% for row in report.inventory.status_rows %}
+            <div class="chart-row">
+              <div class="chart-label"><span>{{ row.label }}</span><strong>{{ row.count }}</strong></div>
+              <div class="chart-bar"><div class="chart-fill" style="width: {{ row.pct }}%"></div></div>
+            </div>
+            {% endfor %}
+          </div>
+          {% else %}
+          <p class="subtitle">No inventory statuses yet.</p>
+          {% endif %}
+        </div>
+        <div>
+          <h3>Job statuses</h3>
+          {% if report.jobs.status_rows %}
+          <div class="chart-list">
+            {% for row in report.jobs.status_rows %}
+            <div class="chart-row">
+              <div class="chart-label"><span>{{ row.label }}</span><strong>{{ row.count }}</strong></div>
+              <div class="chart-bar"><div class="chart-fill" style="width: {{ row.pct }}%"></div></div>
+            </div>
+            {% endfor %}
+          </div>
+          {% else %}
+          <p class="subtitle">No job statuses yet.</p>
+          {% endif %}
+        </div>
+        <div>
+          <h3>Task completion</h3>
+          {% if report.tasks.status_rows %}
+          <div class="chart-list">
+            {% for row in report.tasks.status_rows %}
+            <div class="chart-row">
+              <div class="chart-label"><span>{{ row.label }}</span><strong>{{ row.count }}</strong></div>
+              <div class="chart-bar"><div class="chart-fill" style="width: {{ row.pct }}%"></div></div>
+            </div>
+            {% endfor %}
+          </div>
+          {% else %}
+          <p class="subtitle">No task data yet.</p>
+          {% endif %}
+        </div>
+        <div>
+          <h3>Client statuses</h3>
+          {% if report.clients.status_rows %}
+          <div class="chart-list">
+            {% for row in report.clients.status_rows %}
+            <div class="chart-row">
+              <div class="chart-label"><span>{{ row.label }}</span><strong>{{ row.count }}</strong></div>
+              <div class="chart-bar"><div class="chart-fill" style="width: {{ row.pct }}%"></div></div>
+            </div>
+            {% endfor %}
+          </div>
+          {% else %}
+          <p class="subtitle">No client statuses yet.</p>
+          {% endif %}
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <div class="card-grid stats-grid">
+    <section class="info-card">
+      <div class="section-heading">
+        <h2>Overdue work</h2>
+        <span class="pill">Attention needed</span>
+      </div>
+      <div class="report-grid">
+        <div>
+          <h3>Overdue jobs</h3>
+          {% if report.jobs.overdue_items %}
+          <ul class="report-list compact">
+            {% for item in report.jobs.overdue_items %}
+            <li><strong>{{ item.title }}</strong>{% if item.client %} · {{ item.client }}{% endif %} · due {{ item.due_date }}</li>
+            {% endfor %}
+          </ul>
+          {% else %}
+          <p class="subtitle">No overdue jobs 🎉</p>
+          {% endif %}
+        </div>
+        <div>
+          <h3>Overdue tasks</h3>
+          {% if report.tasks.overdue_items %}
+          <ul class="report-list compact">
+            {% for item in report.tasks.overdue_items %}
+            <li><strong>{{ item.title }}</strong>{% if item.assignee %} · {{ item.assignee }}{% endif %} · due {{ item.due_date }}</li>
+            {% endfor %}
+          </ul>
+          {% else %}
+          <p class="subtitle">No overdue tasks 🎉</p>
+          {% endif %}
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <section class="info-card">
+    <div class="section-heading">
+      <h2>Created this month</h2>
+      <span class="pill">Since {{ month_start }}</span>
+    </div>
+    <div class="card-grid compact-grid">
+      <article class="mini-card"><h3>Inventory</h3><p class="report-number">{{ report.monthly.inventory }}</p></article>
+      <article class="mini-card"><h3>Jobs</h3><p class="report-number">{{ report.monthly.jobs }}</p></article>
+      <article class="mini-card"><h3>Tasks</h3><p class="report-number">{{ report.monthly.tasks }}</p></article>
+      <article class="mini-card"><h3>Clients</h3><p class="report-number">{{ report.monthly.clients }}</p></article>
+    </div>
+  </section>
+</div>
+{% endblock %}
